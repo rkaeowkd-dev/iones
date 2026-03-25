@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hansol ECHO | 기술팀 요청관리</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Top Navy Global Nav -->
+    <header class="global-nav">
+        <div class="logo">Hansol</div>
+        <nav class="top-menu">
+            <a href="#" style="color: white; border-bottom: 2px solid white; padding-bottom: 2px;">일정 관리(기술팀)</a>
+        </nav>
+    </header>
+
+    <div class="app-body">
+        <!-- Dashboard Sidebar -->
+        <aside class="sidebar">
+            <div class="compose-area">
+                <button class="btn-compose nav-btn" data-tab="requests">요청 등록</button>
+            </div>
+            <ul class="sidebar-nav">
+                <li class="nav-btn active" data-tab="dashboard">대시보드</li>
+                <li class="nav-btn" data-tab="requests">고객 요청 접수</li>
+                <li class="nav-btn" data-tab="calendar">기술 지원 일정</li>
+                <li class="nav-btn" data-tab="completed">완료 목록</li>
+            </ul>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-viewport">
+            <!-- Dashboard Tab -->
+            <section id="dashboard-tab" class="tab-section active">
+                <div class="content-header">
+                    <h2>기술팀 업무 대시보드</h2>
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <button type="button" id="export-tat-ppt" class="mini-btn secondary">TAT PPT 다운로드</button>
+                        <div style="font-size: 0.85rem; color: #666;">Home &gt; 일정 &gt; 기술 지원</div>
+                    </div>
+                </div>
+
+                <div class="summary-container tat-summary">
+                    <div class="stat-item" id="tat-total-card">
+                        <h3>완료 건수(전체)</h3>
+                        <p class="count">0</p>
+                    </div>
+                    <div class="stat-item" id="tat-avg-card">
+                        <h3>평균 TAT(일)</h3>
+                        <p class="count">0</p>
+                    </div>
+                    <div class="stat-item" id="tat-sla-card">
+                        <h3>목표 TAT 준수율(30일)</h3>
+                        <p class="count">0%</p>
+                    </div>
+                </div>
+
+                <div class="data-table-container" style="margin-bottom: 16px;">
+                    <table id="tat-quarter-table">
+                        <thead>
+                            <tr>
+                                <th>분기</th>
+                                <th>완료 건수</th>
+                                <th>평균 TAT(일)</th>
+                                <th>중앙값 TAT(일)</th>
+                                <th>P90 TAT(일)</th>
+                                <th>목표 TAT 준수율(30일)</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+
+                <div class="data-table-container">
+                    <table id="priority-table">
+                        <thead>
+                            <tr>
+                                <th>순번</th>
+                                <th>고객사 / 요청 제목</th>
+                                <th>분류</th>
+                                <th>우선 지정</th>
+                                <th>납기일</th>
+                                <th>상태</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Dynamic row insertion -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Completed Tab -->
+            <section id="completed-tab" class="tab-section">
+                <div class="content-header">
+                    <h2>완료 목록</h2>
+                </div>
+                <div class="data-table-container">
+                    <table id="completed-table">
+                        <thead>
+                            <tr>
+                                <th>순번</th>
+                                <th>고객사 / 요청 제목</th>
+                                <th>분류</th>
+                                <th>작성일</th>
+                                <th>완료 일정</th>
+                                <th>PPT</th>
+                                <th>상태</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Request Entry Tab -->
+            <section id="requests-tab" class="tab-section">
+                <div class="content-header">
+                    <h2>고객 요청 신규 접수</h2>
+                </div>
+                
+                <div class="form-card">
+                    <form id="request-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>고객사명</label>
+                                <input type="text" id="clientName" placeholder="고객사명을 입력하세요" required>
+                            </div>
+                            <div class="form-group">
+                                <label>요청 분류</label>
+                                <select id="category" required>
+                                    <option value="분석">분석</option>
+                                    <option value="신규개발">신규개발</option>
+                                    <option value="고객불만">고객불만</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-row" style="grid-template-columns: 2fr 1fr;">
+                            <div class="form-group">
+                                <label>요청 제목</label>
+                                <input type="text" id="title" placeholder="요청 전달 내용을 입력하세요" required>
+                            </div>
+                            <div class="form-group">
+                                <label>고객 요청 납기</label>
+                                <select id="clientDueType">
+                                    <option value="date">날짜 지정</option>
+                                    <option value="asap">ASAP</option>
+                                    <option value="undisclosed">미공유</option>
+                                </select>
+                                <input type="date" id="clientDueDate" style="margin-top: 8px;">
+                                <small class="field-help">고객 요청 납기와 공정 최종 납기는 별도로 관리됩니다.</small>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>기술 상세 내용</label>
+                            <textarea id="description" rows="8" placeholder="기술적인 상세 내용을 길이 제한 없이 자유롭게 작성해 주세요"></textarea>
+                            <small class="field-help">기술 상세 내용은 글자 수 제한 없이 입력 가능합니다.</small>
+                        </div>
+                        <div class="form-group process-planner-group">
+                            <div class="planner-head">
+                                <label>공정 순서 및 일정 계획</label>
+                                <button type="button" id="add-process-step" class="mini-btn">+ 공정 추가</button>
+                            </div>
+                            <div class="planner-quick-actions">
+                                <button type="button" id="load-default-process" class="mini-btn secondary">추천 공정 불러오기</button>
+                                <button type="button" id="clear-process-steps" class="mini-btn secondary">전체 비우기</button>
+                            </div>
+                            <div class="process-steps-table">
+                                <div class="process-steps-head">
+                                    <span>순서</span>
+                                    <span>공정명</span>
+                                    <span>시작일</span>
+                                    <span>종료일</span>
+                                    <span>담당/메모</span>
+                                    <span>관리</span>
+                                </div>
+                                <div id="process-steps" class="process-steps"></div>
+                            </div>
+                            <div class="process-final-due">
+                                <span>공정 최종 납기일</span>
+                                <strong id="process-final-due-date">미정</strong>
+                            </div>
+                            <small class="field-help">시작일과 종료일로 공정 최종 납기일이 자동 계산됩니다. (고객 요청 납기와 별개)</small>
+                            <div id="process-plan-summary" class="plan-summary" aria-live="polite"></div>
+                        </div>
+
+                        <div style="text-align: right; margin-top: 30px;">
+                            <small id="save-status" class="field-help" style="text-align: left; margin-bottom: 8px;"></small>
+                            <button type="submit" class="submit-btn">요청 등록</button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Calendar Tab -->
+            <section id="calendar-tab" class="tab-section">
+                <div class="content-header">
+                    <h2>납기 일정 캘린더</h2>
+                </div>
+                
+                <div class="calendar-wrap">
+                    <div class="cal-header">
+                        <div style="font-size: 1.2rem; font-weight: 700;" id="current-month-year">2026년 3월</div>
+                        <div class="cal-nav">
+                            <button id="prev-month" style="padding: 5px 10px;">&lt;</button>
+                            <button id="next-month" style="padding: 5px 10px;">&gt;</button>
+                        </div>
+                    </div>
+                    <div id="calendar-grid" class="cal-grid">
+                        <!-- Dynamic Calendar cells -->
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div id="request-detail-modal" class="request-modal">
+        <div class="request-modal-panel">
+            <div class="request-modal-head">
+                <h3 id="request-detail-title">요청 상세</h3>
+                <button type="button" id="close-request-detail" class="mini-btn secondary">닫기</button>
+            </div>
+            <form id="request-detail-form" class="request-modal-body">
+                <input type="hidden" id="detail-id">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>고객사명</label>
+                        <input type="text" id="detail-client" required>
+                    </div>
+                    <div class="form-group">
+                        <label>요청 분류</label>
+                        <select id="detail-category" required>
+                            <option value="분석">분석</option>
+                            <option value="신규개발">신규개발</option>
+                            <option value="고객불만">고객불만</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>요청 제목</label>
+                    <input type="text" id="detail-title" required>
+                </div>
+                <div class="form-group">
+                    <label>기술 상세 내용</label>
+                    <textarea id="detail-description" rows="5"></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>고객 요청 납기</label>
+                        <select id="detail-client-due-type">
+                            <option value="date">날짜 지정</option>
+                            <option value="asap">ASAP</option>
+                            <option value="undisclosed">미공유</option>
+                        </select>
+                        <input type="date" id="detail-client-due-date" style="margin-top: 8px;">
+                    </div>
+                </div>
+                <div class="form-group process-planner-group">
+                    <div class="planner-head">
+                        <label>공정 순서 및 일정 계획</label>
+                        <button type="button" id="detail-add-process-step" class="mini-btn">+ 공정 추가</button>
+                    </div>
+                    <div class="planner-quick-actions">
+                        <button type="button" id="detail-load-default-process" class="mini-btn secondary">추천 공정 불러오기</button>
+                        <button type="button" id="detail-clear-process-steps" class="mini-btn secondary">전체 비우기</button>
+                    </div>
+                    <div class="process-steps-table">
+                        <div class="process-steps-head">
+                            <span>순서</span>
+                            <span>공정명</span>
+                            <span>시작일</span>
+                            <span>종료일</span>
+                            <span>담당/메모</span>
+                            <span>관리</span>
+                        </div>
+                        <div id="detail-process-steps" class="process-steps"></div>
+                    </div>
+                    <div class="process-final-due">
+                        <span>공정 최종 납기일</span>
+                        <strong id="detail-process-final-due-date">미정</strong>
+                    </div>
+                    <small class="field-help">시작일과 종료일로 공정 최종 납기일이 자동 계산됩니다.</small>
+                    <div id="detail-process-plan-summary" class="plan-summary" aria-live="polite"></div>
+                    <div id="detail-process-timeline" class="detail-timeline-wrap" aria-live="polite"></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>상태</label>
+                        <select id="detail-status">
+                            <option value="Pending">대기</option>
+                            <option value="In Progress">진행중</option>
+                            <option value="Reviewing">검토중</option>
+                            <option value="Completed">완료</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>완료 일정</label>
+                        <input type="date" id="detail-completed-at">
+                    </div>
+                </div>
+                <div id="detail-completed-file-wrap" class="form-group">
+                    <label>완료 보고 PPT</label>
+                    <input type="file" id="detail-completed-file" accept=".ppt,.pptx,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation">
+                    <small id="detail-completed-file-name" class="field-help">업로드된 파일 없음</small>
+                </div>
+                <div class="request-modal-actions">
+                    <small id="detail-save-status" class="field-help"></small>
+                    <button type="submit" class="submit-btn">수정 저장</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
